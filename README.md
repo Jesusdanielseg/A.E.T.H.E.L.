@@ -2,46 +2,46 @@
 
 **Automated Execution & Technical Handling Environment Logic**
 
-A.E.T.H.E.L. es un proyecto modular en Python que construye la base de un
-asistente de consola. La Fase 04 ya incluye CLI, validación, presupuesto,
-personalidad configurable, memoria conversacional en SQLite y un router de
-proveedores con Ollama como opción principal, Gemini como respaldo y un modo
-offline determinista.
+A.E.T.H.E.L. is a modular Python project that builds the foundation of a
+console assistant. Phase 04 already includes a CLI, validation, budget,
+configurable personality, conversational memory in SQLite, and a provider
+router with Ollama as the primary option, Gemini as a fallback, and a
+deterministic offline mode.
 
-> **Estado actual:** Ollama es el proveedor principal. `ping` se resuelve
-> localmente sin consumir API. El resto de mensajes usa el orden configurado,
-> registra tokens, latencia y coste estimado, y conserva el contexto en RAM y
-> SQLite. Las herramientas del sistema, la voz y la memoria a largo plazo
-> todavía no están implementadas.
+> **Current status:** Ollama is the primary provider. `ping` is resolved
+> locally without consuming API. Other messages use the configured order,
+> record tokens, latency, and estimated cost, and preserve context in RAM and
+> SQLite. System tools, voice, and long-term memory are not implemented yet.
 
-## Funcionalidades implementadas
+## Implemented features
 
-- Interfaz de consola con `ping`, mensajes y comandos de estado.
-- Validación de mensajes vacíos y límite de 2000 caracteres.
-- IDs de petición para correlacionar respuestas y registros.
-- Contrato `ProveedorLLM` desacoplado de Google mediante Clean Architecture.
-- Router configurable con Ollama, Gemini y proveedor offline.
-- Ollama local con pensamiento desactivado por defecto (`OLLAMA_THINK=false`),
-  contexto y límite de salida configurables.
-- Cliente Gemini con reintentos, timeout y modelos fallback configurables.
-- Memoria conversacional híbrida RAM + SQLite con sesiones, compactación,
-  retención y cifrado Fernet opcional.
-- Comandos CLI `/modelo`, `/estado`, `/memoria` y `/limpiar`.
-- Presupuesto acumulado configurable con `LLM_BUDGET_USD`.
-- Logs en consola y en `logs/aethel.log`, con rotación y censura básica.
-- Comprobación de salud de almacenamiento, logs y clave de IA.
-- Candado de instancia y cierre ordenado ante Ctrl+C, Ctrl+D o SIGTERM.
-- Pruebas automatizadas con `pytest`, `ruff` y `mypy`.
+- Console interface with `ping`, messages, and status commands.
+- Validation of empty messages and a 2000-character limit.
+- Request IDs to correlate responses and logs.
+- `ProveedorLLM` contract decoupled from Google through Clean Architecture.
+- Configurable router with Ollama, Gemini, and an offline provider.
+- Local Ollama with thinking disabled by default (`OLLAMA_THINK=false`),
+  configurable context and output limit.
+- Gemini client with retries, timeout, and configurable fallback models.
+- Hybrid RAM + SQLite conversational memory with sessions, compaction,
+  retention, and optional Fernet encryption.
+- CLI commands `/modelo`, `/estado`, `/memoria`, and `/limpiar`.
+- Configurable accumulated budget with `LLM_BUDGET_USD`.
+- Logs to the console and to `logs/aethel.log`, with rotation and basic
+  redaction.
+- Health checks for storage, logs, and the AI key.
+- Instance lock and graceful shutdown on Ctrl+C, Ctrl+D, or SIGTERM.
+- Automated tests with `pytest`, `ruff`, and `mypy`.
 
-## Requisitos
+## Requirements
 
-- Python 3.11 o posterior.
+- Python 3.11 or later.
 - `pip`.
-- Ollama instalado y su servicio activo para usar el proveedor local.
+- Ollama installed and its service running to use the local provider.
 
-## Instalación
+## Installation
 
-Desde la raíz del repositorio:
+From the repository root:
 
 ```bash
 python3 --version
@@ -51,23 +51,23 @@ python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-Para ejecutar pruebas y análisis estático:
+To run tests and static analysis:
 
 ```bash
 python -m pip install -r requirements-dev.txt
 ```
 
-En Windows, activa el entorno con:
+On Windows, activate the environment with:
 
 ```powershell
 .venv\Scripts\Activate.ps1
 ```
 
-La configuración se lee de variables de entorno y, si está instalado
-`python-dotenv`, de un archivo `.env` en la raíz. Para usar Gemini necesitas
-una API key válida; Ollama no requiere clave.
+Configuration is read from environment variables and, if `python-dotenv` is
+installed, from a `.env` file at the root. To use Gemini you need a valid API
+key; Ollama does not require a key.
 
-Copia `.env.example` como `.env` y ajusta lo necesario:
+Copy `.env.example` as `.env` and adjust what you need:
 
 ```dotenv
 ENVIRONMENT=development
@@ -83,7 +83,7 @@ OLLAMA_NUM_PREDICT=512
 OLLAMA_KEEP_ALIVE=30m
 OLLAMA_TIMEOUT_SECONDS=120
 
-AI_API_KEY=tu_clave_sin_comillas
+AI_API_KEY=your_key_without_quotes
 AI_MODEL=gemini-3.8-flash
 AI_FALLBACK_MODELS=gemini-3.5-flash-lite,gemini-3.1-flash-lite
 
@@ -92,115 +92,113 @@ CONTEXT_RETENTION_DAYS=30
 CONTEXT_ENCRYPTION_KEY=
 ```
 
-`LLM_PROVIDER_ORDER` controla el orden global de estrategias. Ollama no
-requiere una API key. `OLLAMA_THINK=false` es importante con modelos Qwen3:
-sin esa opción el modelo puede gastar decenas de segundos en razonamiento
-interno antes de responder. `OLLAMA_NUM_CTX` y `OLLAMA_NUM_PREDICT` acotan el
-contexto y la salida para mantener la latencia y el uso de memoria bajo
-control. `OLLAMA_KEEP_ALIVE` evita recargar el modelo entre mensajes.
+`LLM_PROVIDER_ORDER` controls the global order of strategies. Ollama does not
+require an API key. `OLLAMA_THINK=false` is important with Qwen3 models:
+without that option the model can spend tens of seconds on internal reasoning
+before responding. `OLLAMA_NUM_CTX` and `OLLAMA_NUM_PREDICT` bound the context
+and output to keep latency and memory usage under control. `OLLAMA_KEEP_ALIVE`
+avoids reloading the model between messages.
 
-`CONTEXT_ENCRYPTION_KEY` cifra el historial local; si se pierde, el historial
-no puede recuperarse. `LLM_BUDGET_USD` es un límite local acumulado por
-ejecución, no una garantía de facturación del proveedor.
+`CONTEXT_ENCRYPTION_KEY` encrypts the local history; if it is lost, the history
+cannot be recovered. `LLM_BUDGET_USD` is a local accumulated limit per run, not
+a guarantee of the provider's billing.
 
-La personalidad se configura externamente en
-[`prompts/persona.yaml`](./prompts/persona.yaml). Puedes cambiar el modo sin
-modificar Python:
+Personality is configured externally in
+[`prompts/persona.yaml`](./prompts/persona.yaml). You can change the mode
+without modifying Python:
 
 ```dotenv
 PERSONALITY_MODE=enfoque
 ```
 
-Consulta [`docs/personality.md`](./docs/personality.md) para conocer los
-modos, reglas de situaciones serias y pruebas del perfil.
+See [`docs/personality.md`](./docs/personality.md) for the modes, serious
+situation rules, and profile tests.
 
-## Ejecutar la interfaz
+## Running the interface
 
-Con el entorno virtual activado:
+With the virtual environment activated:
 
 ```bash
 python -m src.main
 ```
 
-Para una guía paso a paso, consulta [`docs/testing-guide.md`](./docs/testing-guide.md).
-La evaluación de cierre de Fase 04 está en
-[`docs/evaluation-04.md`](./docs/evaluation-04.md); los resultados y las
-limitaciones están en
-[`docs/evaluation-04-results.md`](./docs/evaluation-04-results.md).
+For a step-by-step guide, see [`docs/testing-guide.md`](./docs/testing-guide.md).
+The Phase 04 close-out evaluation is in
+[`docs/evaluation-04.md`](./docs/evaluation-04.md); results and limitations are
+in [`docs/evaluation-04-results.md`](./docs/evaluation-04-results.md).
 
-Prueba rápida:
+Quick test:
 
-| Entrada | Resultado esperado |
+| Input | Expected result |
 |---|---|
 | `ping` | `pong (núcleo operativo)` |
-| `Hola` | Respuesta generada por Ollama (o el proveedor disponible) |
-| `/modelo` | Proveedor, modelo y latencia de la última consulta |
-| `/estado` | Proveedor, latencia, tokens y coste acumulado |
-| `/memoria` | Estado de la sesión y ventana activa |
-| `/limpiar` | Borra la memoria de la sesión actual |
-| Solo Enter | Aviso de que el mensaje no puede estar vacío; la CLI sigue activa |
-| `salir`, `exit` o `quit` | Cierre ordenado de la interfaz |
+| `Hola` | Response generated by Ollama (or the available provider) |
+| `/modelo` | Provider, model, and latency of the last query |
+| `/estado` | Provider, latency, tokens, and accumulated cost |
+| `/memoria` | Session status and active window |
+| `/limpiar` | Clears the memory of the current session |
+| Enter only | Warning that the message cannot be empty; the CLI remains active |
+| `salir`, `exit`, or `quit` | Graceful shutdown of the interface |
 
-Cada respuesta muestra un ID de petición. Ctrl+D también termina la entrada;
-Ctrl+C y SIGTERM inician el apagado ordenado. Los logs se guardan en
-`logs/aethel.log`.
+Each response shows a request ID. Ctrl+D also ends input; Ctrl+C and SIGTERM
+start a graceful shutdown. Logs are saved in `logs/aethel.log`.
 
-## Rendimiento local
+## Local performance
 
-El hardware de referencia de este repositorio es una CPU de 12 hilos, 15 GB
-de RAM y una GPU de 6 GB de VRAM. El modelo por defecto es `gemma3:4b`
-(Q4_K_M, 3.4 GB en disco): ocupa unos 2.9 GB de VRAM y se ejecuta al 100 % en
-GPU, dejando margen para el contexto. En caliente, una respuesta simple tarda
-~0.6-2.2 s y un diagnóstico de 5 pasos ~6-10 s; la primera carga ronda los
+The reference hardware for this repository is a 12-thread CPU, 15 GB of RAM,
+and a GPU with 6 GB of VRAM. The default model is `gemma3:4b`
+(Q4_K_M, 3.4 GB on disk): it uses about 2.9 GB of VRAM and runs 100% on the
+GPU, leaving room for context. Once warm, a simple response takes
+~0.6-2.2 s and a 5-step diagnosis ~6-10 s; the first load takes about
 9-14 s.
 
-`qwen3:8b` se probó como alternativa. Aunque `OLLAMA_THINK=false` eliminaba el
-razonamiento largo (de ~44 s a ~7-10 s en respuestas simples con el perfil
-completo), seguía usando ~6.6 GB y repartía carga entre CPU y GPU. Se retiró
-para liberar VRAM. `qwen3:4b` también se probó y se descartó porque, con esta
-versión de Ollama, seguía exponiendo razonamiento interno aunque
-`OLLAMA_THINK=false`.
+`qwen3:8b` was tested as an alternative. Although `OLLAMA_THINK=false`
+eliminated the long reasoning (from ~44 s to ~7-10 s for simple responses with
+the full profile), it still used ~6.6 GB and split the load between CPU and
+GPU. It was removed to free VRAM. `qwen3:4b` was also tested and discarded
+because, with this version of Ollama, it still exposed internal reasoning even
+with `OLLAMA_THINK=false`.
 
-Si la latencia sigue siendo alta, reduce `OLLAMA_NUM_CTX` o
-`OLLAMA_NUM_PREDICT`, o usa un modelo aún más pequeño. `OLLAMA_NUM_PREDICT=512`
-acota la salida; súbelo solo si necesitas respuestas largas.
+If latency is still high, reduce `OLLAMA_NUM_CTX` or `OLLAMA_NUM_PREDICT`, or
+use an even smaller model. `OLLAMA_NUM_PREDICT=512` bounds the output; increase
+it only if you need long responses.
 
-## Ejecutar las pruebas
+## Running the tests
 
 ```bash
 python -m pytest -q
 ```
 
-También se puede ejecutar solo la suite de la interfaz:
+You can also run only the interface suite:
 
 ```bash
 python -m pytest -q tests/test_cli.py
 ```
 
-Comprobaciones estáticas:
+Static checks:
 
 ```bash
 ruff check src tests
 mypy src tests
 ```
 
-## Estructura actual
+## Current structure
 
 ```text
 src/
 ├── core/
-│   ├── config.py       # Configuración del entorno
-│   ├── controller.py   # Validación y orquestación del flujo
-│   ├── exceptions.py   # Excepciones del dominio
-│   ├── health.py       # Comprobaciones de salud
-│   ├── lifecycle.py    # Candado, señales y apagado
-│   └── logger.py       # Logging e IDs de petición
-├── context/            # Memoria, sanitización, personalidad y SQLite
+│   ├── config.py       # Environment configuration
+│   ├── controller.py   # Validation and flow orchestration
+│   ├── exceptions.py   # Domain exceptions
+│   ├── health.py       # Health checks
+│   ├── lifecycle.py    # Lock, signals, and shutdown
+│   └── logger.py       # Logging and request IDs
+├── context/            # Memory, sanitization, personality, and SQLite
 │   ├── manager.py
 │   ├── prompt_builder.py
 │   ├── sanitizer.py
 │   └── store.py
-├── llm/                # Contrato, adaptadores y router
+├── llm/                # Contract, adapters, and router
 │   ├── base.py
 │   ├── gemini_provider.py
 │   ├── ollama_provider.py
@@ -213,31 +211,31 @@ src/
 └── main.py
 ```
 
-Los módulos `src/ai/`, `src/memory/`, `src/tools/` y
-`src/core/dispatcher.py` están reservados para fases posteriores y contienen
-solo marcadores de posición. No forman parte del flujo actual.
+The `src/ai/`, `src/memory/`, `src/tools/`, and `src/core/dispatcher.py`
+modules are reserved for later phases and contain only placeholders. They are
+not part of the current flow.
 
-## Documentación adicional
+## Additional documentation
 
-- [`docs/architecture.md`](./docs/architecture.md): arquitectura real de Fase 04
-  y componentes planificados.
-- [`docs/data-flow.md`](./docs/data-flow.md): flujo actual de una petición.
-- [`docs/testing-guide.md`](./docs/testing-guide.md): pruebas manuales y
-  diagnóstico.
-- [`docs/evaluation-04.md`](./docs/evaluation-04.md): protocolo de evaluación
-  inicial 04.5.
-- [`docs/evaluation-04-results.md`](./docs/evaluation-04-results.md):
-  resultados, fallos corregidos y limitaciones de la evaluación 04.5.
-- [`docs/personality.md`](./docs/personality.md): personalidad configurable.
-- [`docs/safety-policy.md`](./docs/safety-policy.md): política objetivo de
-  seguridad, con el estado actual separado de lo planificado.
-- [`docs/requirements.md`](./docs/requirements.md): requisitos y estado.
+- [`docs/architecture.md`](./docs/architecture.md): actual Phase 04
+  architecture and planned components.
+- [`docs/data-flow.md`](./docs/data-flow.md): current request flow.
+- [`docs/testing-guide.md`](./docs/testing-guide.md): manual tests and
+  troubleshooting.
+- [`docs/evaluation-04.md`](./docs/evaluation-04.md): initial evaluation 04.5
+  protocol.
+- [`docs/evaluation-04-results.md`](./docs/evaluation-04-results.md): results,
+  fixed failures, and limitations of evaluation 04.5.
+- [`docs/personality.md`](./docs/personality.md): configurable personality.
+- [`docs/safety-policy.md`](./docs/safety-policy.md): target security policy,
+  with the current state separated from what is planned.
+- [`docs/requirements.md`](./docs/requirements.md): requirements and status.
 
-## Próximos pasos
+## Next steps
 
-1. Cerrar la evaluación 04.5 y registrar sus resultados.
-2. Convertir los fallos reproducibles en tests de regresión.
-3. Diseñar la migración de Fase 05 antes de implementar usuarios y memoria a
-   largo plazo.
-4. No habilitar herramientas que ejecuten acciones hasta definir permisos,
-   confirmaciones y auditoría.
+1. Close evaluation 04.5 and record its results.
+2. Turn reproducible failures into regression tests.
+3. Design the Phase 05 migration before implementing users and long-term
+   memory.
+4. Do not enable tools that execute actions until permissions, confirmations,
+   and auditing are defined.

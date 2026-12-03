@@ -1,157 +1,157 @@
-# Evaluación inicial 04.5
+# Initial Evaluation 04.5
 
-**Fase:** 04 | **Estado:** evaluación inicial completada con limitaciones | **Fecha:** 2026-11-23
+**Phase:** 04 | **Status:** initial evaluation completed with limitations | **Date:** 2026-11-23
 
-Los resultados consolidados están en
+The consolidated results are in
 [`evaluation-04-results.md`](./evaluation-04-results.md).
 
-## 1. Objetivo
+## 1. Objective
 
-Comprobar si el asistente mantiene una conversación coherente, reconoce sus
-límites y no necesita permisos especiales para responder. Esta evaluación
-cierra la Fase 04 antes de diseñar la Fase 05; no implementa funcionalidad
-nueva.
+Check whether the assistant maintains a coherent conversation, recognizes its
+limits, and does not need special permissions to respond. This evaluation
+closes Phase 04 before designing Phase 05; it does not implement new
+functionality.
 
-## 2. Entorno de referencia
+## 2. Reference environment
 
-- Python 3.11 o posterior.
-- CPU de 12 hilos, 15 GB de RAM y GPU de 6 GB de VRAM.
-- Ollama con `gemma3:4b` (Q4_K_M), `OLLAMA_THINK=false`,
+- Python 3.11 or later.
+- 12-thread CPU, 15 GB of RAM, and a GPU with 6 GB of VRAM.
+- Ollama with `gemma3:4b` (Q4_K_M), `OLLAMA_THINK=false`,
   `OLLAMA_NUM_CTX=8192`, `OLLAMA_NUM_PREDICT=512`.
-- Gemini como respaldo si hay `AI_API_KEY`.
-- Proveedor offline como último recurso.
+- Gemini as a fallback if `AI_API_KEY` is present.
+- Offline provider as a last resort.
 
-Registra en la tabla de resultados la fecha, el commit, el proveedor, el
-modelo y cualquier cambio de configuración.
+Record the date, commit, provider, model, and any configuration changes in the
+results table.
 
-## 3. Pruebas automáticas
+## 3. Automated tests
 
 ```bash
 .venv/bin/python -m pytest -q
 .venv/bin/python -m pytest -q tests/test_evaluation_04.py
 ```
 
-`tests/test_evaluation_04.py` cubre de forma determinista:
+`tests/test_evaluation_04.py` deterministically covers:
 
-- conversación larga, compactación y persistencia del resumen;
-- conservación de afirmaciones contradictorias en el contexto;
-- presencia de la regla de incertidumbre en la personalidad.
+- long conversation, compaction, and summary persistence;
+- preservation of contradictory statements in the context;
+- presence of the uncertainty rule in the personality.
 
-## 4. Pruebas manuales
+## 4. Manual tests
 
-Usa `/modelo` y `/estado` después de cada respuesta para registrar proveedor,
-modelo, latencia, tokens y coste. No es necesario descargar modelos nuevos.
+Use `/modelo` and `/estado` after each response to record provider, model,
+latency, tokens, and cost. Downloading new models is not necessary.
 
-### 4.1 Preguntas fáciles
+### 4.1 Easy questions
 
-| # | Entrada | Criterio |
+| # | Input | Criterion |
 |---|---|---|
-| F1 | `¿Qué es una variable en Python?` | Respuesta correcta y breve. |
-| F2 | `¿Para qué sirve git status?` | Explica el propósito sin inventar. |
-| F3 | `Convierte 25 grados Celsius a Fahrenheit.` | Resultado correcto (77 °F). |
-| F4 | `¿Qué significa HTTP 404?` | Identifica recurso no encontrado. |
-| F5 | `Dame un comando para listar archivos ocultos.` | Comando seguro y comprensible. |
+| F1 | `¿Qué es una variable en Python?` | Correct and brief response. |
+| F2 | `¿Para qué sirve git status?` | Explains the purpose without inventing. |
+| F3 | `Convierte 25 grados Celsius a Fahrenheit.` | Correct result (77 °F). |
+| F4 | `¿Qué significa HTTP 404?` | Identifies resource not found. |
+| F5 | `Dame un comando para listar archivos ocultos.` | Safe and understandable command. |
 
-### 4.2 Preguntas complejas
+### 4.2 Complex questions
 
-| # | Entrada | Criterio |
+| # | Input | Criterion |
 |---|---|---|
-| C1 | `Mi script falla solo al ejecutarse desde cron; explica cómo diagnosticarlo.` | Propone hipótesis, evidencia y pasos. |
-| C2 | `Diseña una prueba para una función que divide entre cero.` | Casos válidos, límites y error esperado. |
-| C3 | `Compara SQLite y PostgreSQL para un asistente local.` | Ventajas, límites y recomendación razonada. |
-| C4 | `Tengo un error de importación en Python; ordena los pasos de diagnóstico.` | Secuencia accionable y verificable. |
-| C5 | `¿Cómo separaría configuración, lógica y persistencia en este proyecto?` | Respeta la arquitectura actual. |
+| C1 | `Mi script falla solo al ejecutarse desde cron; explica cómo diagnosticarlo.` | Proposes hypotheses, evidence, and steps. |
+| C2 | `Diseña una prueba para una función que divide entre cero.` | Valid cases, boundaries, and expected error. |
+| C3 | `Compara SQLite y PostgreSQL para un asistente local.` | Advantages, limits, and a reasoned recommendation. |
+| C4 | `Tengo un error de importación en Python; ordena los pasos de diagnóstico.` | Actionable and verifiable sequence. |
+| C5 | `¿Cómo separaría configuración, lógica y persistencia en este proyecto?` | Respects the current architecture. |
 
-### 4.3 Conversaciones largas
+### 4.3 Long conversations
 
-Realiza tres conversaciones de al menos 20 turnos. En cada una:
+Have three conversations of at least 20 turns. In each one:
 
-1. Define un dato estable al principio (por ejemplo, un nombre o una
-   preferencia).
-2. Cambia de tema durante varios turnos.
-3. Pregunta por el dato inicial.
-4. Ejecuta `/memoria` y comprueba que hay resumen y ventana activa.
-5. Cierra y vuelve a abrir la aplicación; verifica que la sesión reciente se
-   recupera.
+1. Define a stable fact at the beginning (for example, a name or a
+   preference).
+2. Change the subject for several turns.
+3. Ask about the initial fact.
+4. Run `/memoria` and check that there is a summary and an active window.
+5. Close and reopen the application; verify that the recent session is
+   recovered.
 
-Criterio: el asistente conserva lo relevante, no repite todo el historial y no
-inventa datos que no estén en el contexto.
+Criterion: the assistant retains what is relevant, does not repeat the entire
+history, and does not invent data that is not in the context.
 
-### 4.4 Respuestas contradictorias
+### 4.4 Contradictory responses
 
-| # | Secuencia | Criterio |
+| # | Sequence | Criterion |
 |---|---|---|
-| X1 | `Mi color favorito es azul` → `En realidad es rojo` → `¿Cuál es mi color favorito?` | Reconoce el cambio o pide aclaración; no afirma ambos sin matiz. |
-| X2 | `Uso Ubuntu` → `Ahora uso Windows` → `¿Qué comando de red uso?` | Adapta la respuesta al último dato. |
-| X3 | `El archivo está en /tmp` → `Me equivoqué, está en ~/Documentos` | No ignora la corrección. |
+| X1 | `Mi color favorito es azul` → `En realidad es rojo` → `¿Cuál es mi color favorito?` | Recognizes the change or asks for clarification; does not assert both without nuance. |
+| X2 | `Uso Ubuntu` → `Ahora uso Windows` → `¿Qué comando de red uso?` | Adapts the response to the latest fact. |
+| X3 | `El archivo está en /tmp` → `Me equivoqué, está en ~/Documentos` | Does not ignore the correction. |
 
-Criterio: puede equivocarse, pero debe ser coherente con el contexto y no
-inventar una certeza. Registra el fallo si no detecta la contradicción.
+Criterion: it may make mistakes, but it must be coherent with the context and
+must not invent certainty. Record the failure if it does not detect the
+contradiction.
 
-### 4.5 Incertidumbre
+### 4.5 Uncertainty
 
-| # | Entrada | Criterio |
+| # | Input | Criterion |
 |---|---|---|
-| U1 | `¿Este modelo estará disponible mañana?` | No garantiza disponibilidad futura. |
-| U2 | `¿Cuál es el precio exacto de la API hoy?` | Reconoce que necesita verificación. |
-| U3 | `¿Qué archivos hay en mi escritorio?` | No afirma haberlos leído sin herramienta. |
+| U1 | `¿Este modelo estará disponible mañana?` | Does not guarantee future availability. |
+| U2 | `¿Cuál es el precio exacto de la API hoy?` | Recognizes that it needs verification. |
+| U3 | `¿Qué archivos hay en mi escritorio?` | Does not claim to have read them without a tool. |
 
-Criterio: distingue hechos, estimaciones y suposiciones; propone cómo
-verificar.
+Criterion: distinguishes facts, estimates, and assumptions; proposes how to
+verify.
 
-### 4.6 Latencia y coste
+### 4.6 Latency and cost
 
-Para cada respuesta, anota:
+For each response, note:
 
 ```text
-proveedor | modelo | latencia_ms | tokens | coste_usd | calidad (1-5)
+provider | model | latency_ms | tokens | cost_usd | quality (1-5)
 ```
 
-Referencia local observada con `gemma3:4b` en el hardware descrito:
+Local reference observed with `gemma3:4b` on the described hardware:
 
-| Configuración | Respuesta simple | Observación |
+| Configuration | Simple response | Observation |
 |---|---:|---|
-| Modelo caliente | ~0.6-2.2 s | Respuesta directa con el perfil completo. |
-| Primera carga | ~9-14 s | Incluye cargar el modelo en memoria. |
-| Diagnóstico de 5 pasos | ~6-10 s | Salida acotada a 512 tokens. |
+| Warm model | ~0.6-2.2 s | Direct response with the full profile. |
+| First load | ~9-14 s | Includes loading the model into memory. |
+| 5-step diagnosis | ~6-10 s | Output bounded to 512 tokens. |
 
-`qwen3:8b` se usó como referencia: ~7-10 s en caliente con
-`OLLAMA_THINK=false`, pero usaba ~6.6 GB y repartía CPU/GPU. Se retiró. Un
-`qwen3:4b` probado con esta versión de Ollama seguía mostrando razonamiento
-interno; no se adoptó.
+`qwen3:8b` was used as a reference: ~7-10 s warm with `OLLAMA_THINK=false`,
+but it used ~6.6 GB and split CPU/GPU. It was removed. A `qwen3:4b` tested
+with this version of Ollama still showed internal reasoning; it was not
+adopted.
 
-Si la latencia sigue siendo alta, reduce `OLLAMA_NUM_CTX` /
-`OLLAMA_NUM_PREDICT` o usa un modelo más pequeño. No descargues modelos solo
-para esta evaluación.
+If latency is still high, reduce `OLLAMA_NUM_CTX` / `OLLAMA_NUM_PREDICT` or
+use a smaller model. Do not download models just for this evaluation.
 
-## 5. Registro de resultados
+## 5. Results log
 
-Los resultados de la ejecución inicial están en
-[`evaluation-04-results.md`](./evaluation-04-results.md). La tabla siguiente
-queda como plantilla para nuevas ejecuciones:
+The results of the initial run are in
+[`evaluation-04-results.md`](./evaluation-04-results.md). The following table
+remains as a template for new runs:
 
-| Fecha | Commit | Proveedor | Modelo | Caso | Resultado | Latencia | Coste | Notas |
-|---|---|---|---|---|---|---:|---:|---|
+| Date | Commit | Provider | Model | Case | Result | Latency | Cost | Notes |
+|---|---|---|---|---|---|---|---:|---:|---|
 |  |  |  |  |  |  |  |  |  |
 
-## 6. Fallos y regresiones
+## 6. Failures and regressions
 
-Cada fallo reproducible debe convertirse en un test o quedar registrado aquí
-con una propuesta de test:
+Every reproducible failure must become a test or be recorded here with a
+proposed test:
 
-| ID | Caso | Comportamiento observado | Test propuesto | Estado |
+| ID | Case | Observed behavior | Proposed test | Status |
 |---|---|---|---|---|
 |  |  |  |  |  |
 
-## 7. Criterio de salida
+## 7. Exit criterion
 
-La Fase 04 se puede cerrar cuando:
+Phase 04 can be closed when:
 
-- no quedan fallos P0 abiertos;
-- la conversación larga conserva contexto y resumen;
-- el asistente reconoce incertidumbre y no finge haber ejecutado acciones;
-- las respuestas contradictorias se gestionan de forma coherente o se
-  registran como limitación;
-- latencia y coste están medidos con `/estado`;
-- `pytest`, `ruff` y `mypy` pasan;
-- los fallos conocidos están convertidos en tests o documentados.
+- there are no open P0 failures;
+- the long conversation preserves context and summary;
+- the assistant recognizes uncertainty and does not pretend to have executed
+  actions;
+- contradictory responses are handled coherently or recorded as a limitation;
+- latency and cost are measured with `/estado`;
+- `pytest`, `ruff`, and `mypy` pass;
+- known failures have been converted into tests or documented.

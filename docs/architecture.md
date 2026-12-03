@@ -1,22 +1,22 @@
-# Arquitectura de A.E.T.H.E.L.
+# A.E.T.H.E.L. Architecture
 
-**Versión:** 0.3.0 | **Estado:** Fase 04, núcleo conversacional
+**Version:** 0.3.0 | **Status:** Phase 04, conversational core
 
-## 1. Alcance
+## 1. Scope
 
-Este documento describe la arquitectura **implementada** en la Fase 04. Los
-componentes de fases posteriores se recogen al final como planificados, sin
-presentarlos como funcionalidad disponible.
+This document describes the architecture **implemented** in Phase 04.
+Components from later phases are listed at the end as planned, without
+presenting them as available functionality.
 
-El objetivo actual es un asistente de consola con personalidad configurable,
-memoria conversacional y proveedor de IA intercambiable. Todavía no ejecuta
-herramientas del sistema, no tiene voz y no dispone de memoria a largo plazo.
+The current goal is a console assistant with a configurable personality,
+conversational memory, and a swappable AI provider. It still does not execute
+system tools, has no voice, and does not have long-term memory.
 
-## 2. Flujo actual
+## 2. Current flow
 
 ```mermaid
 graph TD
-    U([Usuario]) --> CLI[interfaces/cli.py]
+    U([User]) --> CLI[interfaces/cli.py]
     CLI --> CTRL[core/controller.py]
     CTRL --> CTX[context/manager.py]
     CTX --> STORE[context/store.py]
@@ -27,7 +27,7 @@ graph TD
     ROUTER --> OLLAMA[llm/ollama_provider.py]
     ROUTER --> GEMINI[llm/gemini_provider.py]
     ROUTER --> OFFLINE[llm/offline_provider.py]
-    OLLAMA --> OLLAMA_SVC((Ollama local))
+    OLLAMA --> OLLAMA_SVC((Local Ollama))
     GEMINI --> GEMINI_API((Gemini API))
     CTRL --> BUDGET[core/llm.py]
     CTRL --> LOG[core/logger.py]
@@ -36,48 +36,47 @@ graph TD
     MAIN --> HEALTH[core/health.py]
 ```
 
-## 3. Componentes actuales
+## 3. Current components
 
-### Entrada y orquestación
+### Input and orchestration
 
-- `src/interfaces/cli.py`: lee mensajes, procesa comandos (`/modelo`,
-  `/estado`, `/memoria`, `/limpiar`) y muestra la respuesta con su
+- `src/interfaces/cli.py`: reads messages, processes commands (`/modelo`,
+  `/estado`, `/memoria`, `/limpiar`), and displays the response with its
   `request_id`.
-- `src/core/controller.py`: valida la entrada, resuelve `ping` localmente,
-  comprueba el presupuesto, construye el prompt, llama al router y guarda los
-  turnos.
-- `src/core/llm.py`: contrato `ProveedorLLM`, respuesta estructurada y
+- `src/core/controller.py`: validates input, resolves `ping` locally, checks
+  the budget, builds the prompt, calls the router, and stores the turns.
+- `src/core/llm.py`: `ProveedorLLM` contract, structured response, and
   `GestorPresupuesto`.
 
-### Contexto y personalidad
+### Context and personality
 
-- `src/context/manager.py`: ventana de mensajes en RAM con respaldo SQLite,
-  compactación y resumen.
-- `src/context/store.py`: esquema SQLite, sesiones, mensajes, retención y
-  cifrado Fernet opcional.
-- `src/context/prompt_builder.py`: carga y valida `prompts/persona.yaml`.
-- `src/context/sanitizer.py`: elimina secretos, correos y rutas privadas antes
-  de persistir o enviar contexto.
+- `src/context/manager.py`: in-RAM message window with SQLite backup,
+  compaction, and summary.
+- `src/context/store.py`: SQLite schema, sessions, messages, retention, and
+  optional Fernet encryption.
+- `src/context/prompt_builder.py`: loads and validates `prompts/persona.yaml`.
+- `src/context/sanitizer.py`: removes secrets, emails, and private paths before
+  persisting or sending context.
 
-### Proveedores
+### Providers
 
-- `src/llm/router.py`: prueba proveedores en el orden configurado y conserva
-  el último proveedor, modelo y latencia.
-- `src/llm/ollama_provider.py`: adaptador local con `think=false` por defecto,
-  límites de contexto y salida, y `keep_alive`.
-- `src/llm/gemini_provider.py` y `src/infrastructure/gemini_client.py`:
-  adaptador cloud con reintentos y fallback de modelos.
-- `src/llm/offline_provider.py`: último recurso determinista sin red.
+- `src/llm/router.py`: tries providers in the configured order and keeps the
+  last provider, model, and latency.
+- `src/llm/ollama_provider.py`: local adapter with `think=false` by default,
+  context and output limits, and `keep_alive`.
+- `src/llm/gemini_provider.py` and `src/infrastructure/gemini_client.py`:
+  cloud adapter with retries and model fallback.
+- `src/llm/offline_provider.py`: deterministic last resort without network.
 
-### Arranque y operación
+### Startup and operation
 
-- `src/main.py`: composition root. Valida configuración, comprueba salud,
-  construye router, presupuesto, contexto y CLI.
-- `src/core/lifecycle.py`: candado de instancia, señales y apagado ordenado.
-- `src/core/health.py`: comprueba almacenamiento, logs y clave de IA.
-- `src/core/logger.py`: logging con `request_id` y censura básica.
+- `src/main.py`: composition root. Validates configuration, checks health,
+  builds the router, budget, context, and CLI.
+- `src/core/lifecycle.py`: instance lock, signals, and graceful shutdown.
+- `src/core/health.py`: checks storage, logs, and the AI key.
+- `src/core/logger.py`: logging with `request_id` and basic redaction.
 
-## 4. Persistencia actual
+## 4. Current persistence
 
 ```text
 conversation_sessions
@@ -95,22 +94,21 @@ conversation_messages
 └── created_at TEXT
 ```
 
-La retención elimina primero los mensajes de las sesiones archivadas y después
-las sesiones. Las bases nuevas incluyen `ON DELETE CASCADE`; las antiguas
-siguen funcionando por la limpieza explícita.
+Retention first deletes messages from archived sessions and then the sessions
+themselves. New databases include `ON DELETE CASCADE`; old ones keep working
+through explicit cleanup.
 
-## 5. Componentes planificados
+## 5. Planned components
 
-Los siguientes módulos existen como marcadores de posición y **no están
-implementados**:
+The following modules exist as placeholders and are **not implemented**:
 
-- `src/core/dispatcher.py`: dispatcher de eventos.
-- `src/ai/engine.py`, `src/ai/prompts.py`: motor y plantillas de IA.
-- `src/memory/manager.py`, `src/memory/models.py`: memoria a largo plazo y
-  diario personal.
-- `src/tools/executor.py`, `src/tools/registry.py`: herramientas con permisos
-  y auditoría.
-- `src/security/` y `src/automation/`: no existen todavía.
+- `src/core/dispatcher.py`: event dispatcher.
+- `src/ai/engine.py`, `src/ai/prompts.py`: AI engine and templates.
+- `src/memory/manager.py`, `src/memory/models.py`: long-term memory and
+  personal journal.
+- `src/tools/executor.py`, `src/tools/registry.py`: tools with permissions and
+  auditing.
+- `src/security/` and `src/automation/`: they do not exist yet.
 
-La Fase 05 deberá diseñar la tabla de usuarios y la relación con sesiones antes
-de implementar el diario. No se ha iniciado esa fase en este repositorio.
+Phase 05 must design the users table and its relationship with sessions before
+implementing the journal. That phase has not started in this repository.

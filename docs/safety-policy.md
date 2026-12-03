@@ -1,63 +1,62 @@
-
 # SAFETY_POLICY - A.E.T.H.E.L.
 
-*Política Integral de Seguridad, Privacidad, Permisos, Control de Autonomía y Recuperación*
+*Comprehensive Policy for Safety, Privacy, Permissions, Autonomy Control, and Recovery*
 
-> **Estado (Fase 04):** este documento describe la política objetivo. Lo
-> implementado hoy se limita a variables de entorno para secretos, saneamiento
-> del historial, cifrado Fernet opcional, límite de presupuesto y separación
-> entre el modelo y la ejecución local. La matriz de permisos, las
-> herramientas, el sandbox, la auditoría persistente, el kill switch y los
-> respaldos cifrados están planificados y **no existen todavía**.
+> **Status (Phase 04):** this document describes the target policy. What is
+> implemented today is limited to environment variables for secrets,
+> sanitization of the history, optional Fernet encryption, a budget limit, and
+> separation between the model and local execution. The permission matrix,
+> tools, sandbox, persistent auditing, kill switch, and encrypted backups are
+> planned and **do not exist yet**.
 
-## 1. Principios Arquitectónicos de Seguridad
+## 1. Architectural Security Principles
 
-* **Principio de Mínimo Privilegio (PoLP):** Ningún módulo, componente, interfaz o herramienta del sistema poseerá más privilegios de los estrictamente necesarios para cumplir su función en un momento dado. Las credenciales, el acceso a directorios y los alcances de red estarán compartimentados.
-* **Separación Estricta entre Decisión y Ejecución:** El modelo de lenguaje (IA) actúa exclusivamente como un motor de procesamiento y razonamiento, pudiendo *proponer* planes o llamadas a herramientas. Jamás tendrá la capacidad de autoejecutar acciones en el sistema. Una capa intermedia de políticas independientes validará obligatoriamente los parámetros, los permisos y el contexto antes de autorizar cualquier ejecución.
-* **Seguridad por Diseño (Security by Design):** Ninguna herramienta, integración o módulo nuevo podrá incorporarse al proyecto si carece de controles de acceso, registro de auditoría y pruebas de fallo previas.
+* **Principle of Least Privilege (PoLP):** No module, component, interface, or system tool will possess more privileges than are strictly necessary to fulfill its function at a given moment. Credentials, directory access, and network scopes will be compartmentalized.
+* **Strict Separation between Decision and Execution:** The language model (AI) acts exclusively as a processing and reasoning engine, and may *propose* plans or tool calls. It will never have the ability to self-execute actions on the system. An intermediate layer of independent policies will mandatorily validate parameters, permissions, and context before authorizing any execution.
+* **Security by Design:** No new tool, integration, or module may be added to the project if it lacks access controls, audit logging, and prior failure tests.
 
-## 2. Gestión, Almacenamiento y Ciclo de Vida de Secretos
+## 2. Secret Management, Storage, and Lifecycle
 
-* **Prohibición Absoluta de Credenciales en el Repositorio:** Queda terminantemente prohibido almacenar claves de API (API keys), tokens de sesión, contraseñas, claves privadas SSH o certificados en el código fuente, historiales de chat o bases de datos de memoria conversacional.
-* **Aislamiento mediante Variables de Entorno:** Toda credencial o parámetro sensible externo se gestionará única y exclusivamente mediante variables de entorno en archivos de configuración local protegidos (`.env`) o gestores de secretos dedicados.
-* **Protocolo de Rotación y Revocación:** Si se sospecha o se detecta una brecha de seguridad o la exposición accidental de un secreto, el sistema o el desarrollador principal deberán revocar inmediatamente la credencial afectada ante el proveedor y generar una nueva.
+* **Absolute Prohibition of Credentials in the Repository:** It is strictly forbidden to store API keys, session tokens, passwords, private SSH keys, or certificates in the source code, chat histories, or conversational memory databases.
+* **Isolation through Environment Variables:** Every external credential or sensitive parameter will be managed solely and exclusively through environment variables in protected local configuration files (`.env`) or dedicated secret managers.
+* **Rotation and Revocation Protocol:** If a security breach or accidental exposure of a secret is suspected or detected, the system or the main developer must immediately revoke the affected credential with the provider and generate a new one.
 
-## 3. Matriz de Permisos y Clasificación de Riesgo Operativo
+## 3. Permission Matrix and Operational Risk Classification
 
-Para gobernar la autonomía del sistema, las operaciones se clasifican en tres categorías estrictas de riesgo:
+To govern the system's autonomy, operations are classified into three strict risk categories:
 
-### Nivel 1: Operaciones Seguras de Solo Lectura
+### Level 1: Safe Read-Only Operations
 
-* **Definición:** Tareas que consultan información estática o interna sin alterar el estado del sistema ni exponer datos privados al exterior.
-* **Ejemplos:** Consultar la fecha y hora, leer archivos dentro de directorios explícitamente permitidos, buscar en la base de datos de memoria local o analizar la estructura de un repositorio en modo de solo lectura.
-* **Requisito de Autorización:** Ejecución autónoma sin intervención humana.
+* **Definition:** Tasks that query static or internal information without altering the system state or exposing private data outside.
+* **Examples:** Query the date and time, read files within explicitly permitted directories, search the local memory database, or analyze the structure of a repository in read-only mode.
+* **Authorization Requirement:** Autonomous execution without human intervention.
 
-### Nivel 2: Operaciones de Escritura Local y Controlada
+### Level 2: Local and Controlled Write Operations
 
-* **Definición:** Tareas que modifican el entorno local de forma acotada y reversible.
-* **Ejemplos:** Registrar notas en el diario personal, crear recordatorios de agenda, redactar borradores de documentos o inicializar ramas de trabajo locales en Git.
-* **Requisito de Autorización:** Validación previa de esquemas de datos, tipos de argumentos y restricciones de rutas (*sandboxing* de directorios).
+* **Definition:** Tasks that modify the local environment in a bounded and reversible way.
+* **Examples:** Record notes in the personal journal, create calendar reminders, draft documents, or initialize local work branches in Git.
+* **Authorization Requirement:** Prior validation of data schemas, argument types, and path restrictions (directory *sandboxing*).
 
-### Nivel 3: Operaciones Sensibles, Irreversibles o de Alto Impacto
+### Level 3: Sensitive, Irreversible, or High-Impact Operations
 
-* **Definición:** Acciones que alteran sistemas externos, comprometen recursos de pago, destruyen información o ejecutan código en entornos operativos.
-* **Ejemplos:** Modificación o borrado masivo de archivos/bases de datos, envío de correos electrónicos externos, publicación de código en repositorios públicos, despliegue de servicios en producción, ejecución de comandos con privilegios elevados o interacción con servicios financieros (a largo plazo).
-* **Requisito de Autorización:** **Aprobación humana obligatoria.** El sistema interrumpirá el flujo de ejecución, presentará una solicitud clara de confirmación al usuario y esperará una respuesta afirmativa explícita (`[S/N]`) antes de proceder.
+* **Definition:** Actions that alter external systems, commit paid resources, destroy information, or execute code in operating environments.
+* **Examples:** Mass modification or deletion of files/databases, sending external emails, publishing code to public repositories, deploying services to production, executing commands with elevated privileges, or interacting with financial services (long term).
+* **Authorization Requirement:** **Mandatory human approval.** The system will interrupt the execution flow, present a clear confirmation request to the user, and wait for an explicit affirmative response (`[Y/N]`) before proceeding.
 
-## 4. Privacidad de los Datos y Gestión de la Memoria
+## 4. Data Privacy and Memory Management
 
-* **Políticas de Retención Selectiva:** Ninguna conversación ni dato de entrada se convertirá automáticamente en recuerdo a largo plazo o entrada de diario a menos que posea un valor explícito validado por el usuario o una regla programada.
-* **Derecho de Auditoría, Supresión y Corrección:** El usuario mantendrá el control absoluto para consultar, editar, exportar o eliminar de forma permanente cualquier registro de la base de datos de memoria, garantizando que no queden rastros ocultos.
-* **Minimización de Datos ante Proveedores Externos:** Al enviar peticiones a modelos de IA basados en la nube, el sistema filtrará el contexto para eliminar datos personales innecesarios, información financiera o secretos, minimizando la exposición de datos privados.
+* **Selective Retention Policies:** No conversation or input data will automatically become a long-term memory or journal entry unless it has an explicit value validated by the user or a programmed rule.
+* **Right to Audit, Delete, and Correct:** The user will maintain absolute control to query, edit, export, or permanently delete any record in the memory database, ensuring that no hidden traces remain.
+* **Data Minimization before External Providers:** When sending requests to cloud-based AI models, the system will filter the context to remove unnecessary personal data, financial information, or secrets, minimizing the exposure of private data.
 
-## 5. Mitigación de Vulnerabilidades de Agentes y Entornos de Ejecución
+## 5. Mitigation of Agent and Execution Environment Vulnerabilities
 
-* **Tratamiento de Contenidos Externos como Datos No Confiables:** Todo contenido proveniente de fuentes externas (páginas web leídas, correos electrónicos, documentos subidos, issues de GitHub o archivos de texto de terceros) será tratado estrictamente como *datos pasivos*, jamás como instrucciones o comandos de control (*system prompts*). El sistema ignorará cualquier intento de anulación de reglas incrustado en dichos contenidos.
-* **Aislamiento Estricto (Sandbox) del Agente Programador:** El agente encargado de analizar y modificar repositorios operará en un entorno aislado con restricciones estrictas de recursos (memoria, CPU, tiempo de ejecución máximo) y acotado únicamente a los directorios permitidos del proyecto.
-* **Pruebas Previas obligatorias:** Ningún código generado por el agente podrá integrarse o proponerse formalmente sin haber superado un ciclo básico de pruebas y una revisión de los cambios (*diff*) por parte del desarrollador.
+* **Treatment of External Content as Untrusted Data:** All content from external sources (web pages read, emails, uploaded documents, GitHub issues, or third-party text files) will be treated strictly as *passive data*, never as instructions or control commands (*system prompts*). The system will ignore any attempt to override rules embedded in such content.
+* **Strict Isolation (Sandbox) of the Programming Agent:** The agent responsible for analyzing and modifying repositories will operate in an isolated environment with strict resource restrictions (memory, CPU, maximum execution time) and bounded only to the project's permitted directories.
+* **Mandatory Prior Tests:** No code generated by the agent may be integrated or formally proposed without having passed a basic test cycle and a review of the changes (*diff*) by the developer.
 
-## 6. Auditoría, Registro de Incidencias y Mecanismo de Parada de Emergencia
+## 6. Auditing, Incident Logging, and Emergency Stop Mechanism
 
-* **Registro de Auditoría Persistente (Logs de Seguridad):** El sistema mantendrá un registro detallado e imborrable en disco de todas las operaciones de Nivel 2 y Nivel 3 ejecutadas, especificando la marca temporal, la herramienta invocada, los parámetros desensibilizados y el resultado devuelto.
-* **Botón de Pánico / Parada de Emergencia (Kill Switch):** Existirá un mecanismo rápido y accesible (a nivel de proceso y de interfaz) para detener de forma fulminante cualquier hilo de ejecución en segundo plano, tarea automatizada o bucle de razonamiento descontrolado, revocando temporalmente los permisos activos del sistema.
-* **Procedimientos de Recuperación y Respaldos:** Se programarán copias de seguridad cifradas periódicas de la base de datos de memoria y configuraciones críticas, acompañadas de un procedimiento documentado de restauración ante fallos catastróficos del sistema operativo o el hardware.
+* **Persistent Audit Log (Security Logs):** The system will keep a detailed and indelible on-disk record of all executed Level 2 and Level 3 operations, specifying the timestamp, the tool invoked, the sanitized parameters, and the returned result.
+* **Panic Button / Emergency Stop (Kill Switch):** There will be a fast and accessible mechanism (at both the process and interface level) to immediately stop any background execution thread, automated task, or runaway reasoning loop, temporarily revoking the system's active permissions.
+* **Recovery and Backup Procedures:** Periodic encrypted backups of the memory database and critical configurations will be scheduled, accompanied by a documented restoration procedure for catastrophic operating system or hardware failures.
