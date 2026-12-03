@@ -1,79 +1,79 @@
 # REQUIREMENTS - A.E.T.H.E.L.
 
-> **Estado (Fase 04):** implementado el núcleo conversacional, la personalidad
-> configurable, la memoria de sesión en SQLite y el router Ollama/Gemini/offline.
-> La evaluación inicial 04.5 está completada con limitaciones documentadas en
-> [`evaluation-04-results.md`](./evaluation-04-results.md). El diario, las
-> herramientas, la voz, las integraciones, la automatización y la interfaz web
-> siguen siendo requisitos planificados.
+> **Status (Phase 04):** conversational core, configurable personality, session
+> memory in SQLite, and the Ollama/Gemini/offline router are implemented.
+> Initial evaluation 04.5 is complete with limitations documented in
+> [`evaluation-04-results.md`](./evaluation-04-results.md). The journal, tools,
+> voice, integrations, automation, and web interface are still planned
+> requirements.
 
-## 1. Requisitos Funcionales (El "Qué")
+## 1. Functional Requirements (The "What")
 
-### Prioridad Alta (Fases 02-06: MVP y Núcleo)
+### High Priority (Phases 02-06: MVP and Core)
 
-* **Gestión de Conversación:**
-  * Procesar entrada por texto y mantener el contexto de la conversación actual.
-  * Separar las instrucciones de sistema (personalidad/reglas) de los mensajes del usuario.
-  * Mantener una personalidad configurable con voz, modos, ejemplos y reglas de situaciones serias.
-* **Memoria y Diario:**
-  * Guardar mensajes de forma persistente.
-  * Crear, consultar, editar y eliminar entradas del diario personal.
-  * Generar resúmenes periódicos de las conversaciones o días.
-* **Sistema de Herramientas (Acciones Aisladas):**
-  * Interfaz estándar para registrar herramientas (nombre, propósito, argumentos y permisos).
-  * Herramientas iniciales: Consultar fecha/hora, leer archivos en directorios permitidos, crear recordatorios.
+* **Conversation Management:**
+  * Process text input and maintain the context of the current conversation.
+  * Separate system instructions (personality/rules) from user messages.
+  * Maintain a configurable personality with voice, modes, examples, and serious-situation rules.
+* **Memory and Journal:**
+  * Save messages persistently.
+  * Create, query, edit, and delete personal journal entries.
+  * Generate periodic summaries of conversations or days.
+* **Tool System (Isolated Actions):**
+  * Standard interface to register tools (name, purpose, arguments, and permissions).
+  * Initial tools: Query date/time, read files in permitted directories, create reminders.
 
-### Prioridad Media (Fases 07-11: Expansión)
+### Medium Priority (Phases 07-11: Expansion)
 
-* **Voz y Audio:**
-  * Captura de audio por micrófono (activación por botón inicialmente) y conversión STT.
-  * Síntesis de voz (TTS) con voz femenina estilo japonés, controlando velocidad, pausas y capacidad de interrupción.
-* **Integraciones Personales:**
-  * Conexión con calendario y tareas para consultar o crear eventos, detectando conflictos.
-  * Conexión con correo electrónico (lectura de carpetas autorizadas y preparación de borradores).
-* **Automatización y Autonomía:**
-  * Cola persistente para programar tareas únicas o recurrentes.
-  * Ejecución en segundo plano con notificaciones de éxito o fallo.
-* **Agente Programador:**
-  * Leer repositorios autorizados y proponer cambios en ramas de trabajo aisladas.
-  * Ejecutar pruebas de código, analizar errores y mostrar un *diff* comprensible antes de solicitar aprobación.
-* **Interfaces Cliente:**
-  * API privada con autenticación.
-  * Interfaz web responsiva (chat, historial, panel de estado) accesible desde PC y móvil.
+* **Voice and Audio:**
+  * Audio capture via microphone (button activation initially) and STT conversion.
+  * Speech synthesis (TTS) with a female Japanese-style voice, controlling speed, pauses, and interruption capability.
+* **Personal Integrations:**
+  * Connection with calendar and tasks to query or create events, detecting conflicts.
+  * Connection with email (reading authorized folders and preparing drafts).
+* **Automation and Autonomy:**
+  * Persistent queue to schedule one-off or recurring tasks.
+  * Background execution with success or failure notifications.
+* **Programming Agent:**
+  * Read authorized repositories and propose changes in isolated work branches.
+  * Run code tests, analyze errors, and show a comprehensible *diff* before requesting approval.
+* **Client Interfaces:**
+  * Private API with authentication.
+  * Responsive web interface (chat, history, status panel) accessible from PC and mobile.
 
-### Prioridad Baja (Fases 14-18: Largo Plazo)
+### Low Priority (Phases 14-18: Long Term)
 
-* **Servidor 24/7:** Despliegue permanente en un mini PC con Linux, monitorizado y con acceso remoto mediante VPN privada (ej. Tailscale).
-* **IA Local:** Enrutamiento inteligente de tareas hacia modelos locales cuantizados (ej. Ollama) para reducir costes y maximizar privacidad.
-* **Realidad Aumentada:** Interfaz espacial con paneles flotantes compatibles con hardware AR.
-
----
-
-## 2. Requisitos No Funcionales (El "Cómo")
-
-### Seguridad y Privacidad (Crítico)
-
-* **Mínimo Privilegio:** Cada módulo y herramienta debe recibir únicamente los permisos estrictamente necesarios.
-* **Separación Decisión/Ejecución:** El modelo puede sugerir una acción, pero el sistema debe validar los permisos antes de ejecutarla.
-* **Aprobación Humana:** Exigir confirmación explícita para acciones sensibles, destructivas, financieras o que envíen datos al exterior.
-* **Protección de Datos:** Ningún token, contraseña o API key se almacenará en el código ni en la memoria conversacional. Todo dato sensible guardado debe estar cifrado.
-* **Auditoría:** Se debe registrar qué usuario solicitó la acción, qué herramienta se usó y el resultado obtenido.
-
-### Rendimiento y Recursos
-
-* **Eficiencia Inicial:** El desarrollo debe operar de forma fluida en un portátil Asus TUF con aproximadamente 100 GB de almacenamiento libre.
-* **Límites de Ejecución:** Las tareas automatizadas y las herramientas deben tener un tiempo máximo de ejecución (*timeout*) y límites de reintentos.
-
-### Resiliencia y Tolerancia a Fallos
-
-* **Manejo de Errores Externos:** Si la API del modelo de lenguaje o el internet falla, el sistema no debe romperse; debe registrar el error y notificar al usuario.
-* **Recuperación de Tareas:** Si el sistema se apaga abruptamente, las tareas automatizadas pendientes deben recuperarse de la base de datos al reiniciar.
-* **Parada de Emergencia:** Existirá un mecanismo rápido (*kill switch*) para detener procesos en ejecución o revocar permisos si el agente se comporta de manera indeseada.
+* **24/7 Server:** Permanent deployment on a Linux mini PC, monitored and with remote access through a private VPN (e.g., Tailscale).
+* **Local AI:** Intelligent routing of tasks to quantized local models (e.g., Ollama) to reduce costs and maximize privacy.
+* **Augmented Reality:** Spatial interface with floating panels compatible with AR hardware.
 
 ---
 
-## 3. Criterios de Éxito de la Arquitectura
+## 2. Non-Functional Requirements (The "How")
 
-* **Testabilidad:** Cada componente central debe poder probarse de forma automatizada y reproducible.
-* **Trazabilidad:** Cualquier error o decisión del sistema debe poder diagnosticarse leyendo los *logs* (registros).
-* **Mantenibilidad:** El código debe ser lo suficientemente claro y documentado como para que el desarrollador principal pueda modificarlo sin ayuda.
+### Security and Privacy (Critical)
+
+* **Least Privilege:** Each module and tool must receive only the permissions strictly necessary for its function.
+* **Decision/Execution Separation:** The model can suggest an action, but the system must validate permissions before executing it.
+* **Human Approval:** Require explicit confirmation for sensitive, destructive, or financial actions, or actions that send data outside.
+* **Data Protection:** No token, password, or API key will be stored in the code or in conversational memory. All stored sensitive data must be encrypted.
+* **Auditing:** It must log which user requested the action, which tool was used, and the result obtained.
+
+### Performance and Resources
+
+* **Initial Efficiency:** Development must run smoothly on an Asus TUF laptop with approximately 100 GB of free storage.
+* **Execution Limits:** Automated tasks and tools must have a maximum execution time (*timeout*) and retry limits.
+
+### Resilience and Fault Tolerance
+
+* **External Error Handling:** If the language model API or the internet fails, the system must not break; it must log the error and notify the user.
+* **Task Recovery:** If the system shuts down abruptly, pending automated tasks must be recovered from the database on restart.
+* **Emergency Stop:** There will be a fast mechanism (*kill switch*) to stop running processes or revoke permissions if the agent behaves undesirably.
+
+---
+
+## 3. Architecture Success Criteria
+
+* **Testability:** Each core component must be testable in an automated and reproducible way.
+* **Traceability:** Any error or system decision must be diagnosable by reading the *logs* (records).
+* **Maintainability:** The code must be clear and documented enough that the main developer can modify it without help.

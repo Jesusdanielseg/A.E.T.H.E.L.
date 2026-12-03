@@ -46,3 +46,6 @@ database/aethel-context.key
 explanations/
 
 .agents/
+.docs/
+.vscode/
+explanations/

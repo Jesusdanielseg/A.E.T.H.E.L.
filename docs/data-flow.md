@@ -1,15 +1,15 @@
-# Flujo de datos de A.E.T.H.E.L.
+# A.E.T.H.E.L. Data Flow
 
-**Versión:** 0.3.0 | **Fase:** 04
+**Version:** 0.3.0 | **Phase:** 04
 
-## 1. Flujo real de una petición
+## 1. Actual flow of a request
 
 ```mermaid
 sequenceDiagram
-    participant U as Usuario
+    participant U as User
     participant I as CLI
-    participant C as Controlador
-    participant P as Presupuesto
+    participant C as Controller
+    participant P as Budget
     participant M as ContextManager
     participant S as SQLite
     participant R as LLMRouter
@@ -17,69 +17,71 @@ sequenceDiagram
     participant G as Gemini
     participant F as Offline
 
-    U->>I: Mensaje
+    U->>I: Message
     I->>C: MensajeEntrada(contenido, origen)
-    C->>C: Validar texto y resolver ping
+    C->>C: Validate text and resolve ping
     alt ping
-        C-->>I: pong local
-    else mensaje normal
+        C-->>I: local pong
+    else normal message
         C->>P: verificar_disponibilidad()
         C->>M: build_prompt(texto)
-        M->>M: system prompt + resumen + ventana
+        M->>M: system prompt + summary + window
         C->>M: add_message("user", texto)
-        M->>S: persistir turno saneado
+        M->>S: persist sanitized turn
         C->>R: generar_respuesta(prompt)
-        alt Ollama disponible
+        alt Ollama available
             R->>O: POST /api/generate (think=false)
-            O-->>R: texto + tokens
-        else Ollama falla
+            O-->>R: text + tokens
+        else Ollama fails
             R->>G: generar_respuesta(prompt)
-            G-->>R: texto + tokens + coste
-        else sin proveedores
-            R->>F: respuesta determinista
-            F-->>R: texto
+            G-->>R: text + tokens + cost
+        else no providers
+            R->>F: deterministic response
+            F-->>R: text
         end
         R-->>C: RespuestaLLM
         C->>P: registrar_uso(respuesta)
         C->>M: add_message("assistant", texto)
-        M->>M: compactar si hace falta
-        M->>S: persistir resumen y turno
+        M->>M: compact if needed
+        M->>S: persist summary and turn
         C-->>I: RespuestaSalida(request_id, texto)
-        I-->>U: Mostrar respuesta
+        I-->>U: Display response
     end
 ```
 
-## 2. Orden de proveedores
+## 2. Provider order
 
-El orden se controla con `LLM_PROVIDER_ORDER`. El valor por defecto es:
+The order is controlled by `LLM_PROVIDER_ORDER`. The default value is:
 
 ```dotenv
 LLM_PROVIDER_ORDER=ollama,gemini,offline
 ```
 
-- `ollama`: proveedor local principal. No requiere API key ni envía datos a la
-  nube. Se recomienda `OLLAMA_THINK=false` para modelos Qwen3.
-- `gemini`: respaldo cloud si hay `AI_API_KEY` y el proveedor está en el orden.
-- `offline`: último recurso determinista, sin red.
+- `ollama`: primary local provider. It does not require an API key or send data
+  to the cloud. `OLLAMA_THINK=false` is recommended for Qwen3 models.
+- `gemini`: cloud fallback if `AI_API_KEY` is present and the provider is in
+  the order.
+- `offline`: deterministic last resort, without network.
 
-## 3. Presupuesto, latencia y coste
+## 3. Budget, latency, and cost
 
-`GestorPresupuesto` acumula tokens y coste durante la ejecución. El límite se
-lee de `LLM_BUDGET_USD` y se comprueba antes de cada petición. Ollama registra
-tokens y coste cero; Gemini calcula el coste estimado según sus tarifas.
+`GestorPresupuesto` accumulates tokens and cost during the run. The limit is
+read from `LLM_BUDGET_USD` and checked before each request. Ollama records
+tokens and zero cost; Gemini calculates the estimated cost according to its
+rates.
 
-`LLMRouter` conserva el último proveedor, modelo y latencia. La CLI los expone
-con `/modelo` y `/estado`. Estos datos son la base para medir la evaluación
+`LLMRouter` keeps the last provider, model, and latency. The CLI exposes them
+with `/modelo` and `/estado`. These data are the basis for measuring evaluation
 04.5.
 
-## 4. Contexto y retención
+## 4. Context and retention
 
-La ventana activa se guarda en RAM y se persiste en SQLite. Cuando supera el
-límite, se resume una parte y se conserva el resumen junto con los mensajes
-recientes. La retención elimina sesiones archivadas antiguas y sus mensajes.
+The active window is kept in RAM and persisted in SQLite. When it exceeds the
+limit, part of it is summarized and the summary is kept along with recent
+messages. Retention deletes old archived sessions and their messages.
 
-## 5. Flujo futuro (no implementado)
+## 5. Future flow (not implemented)
 
-La integración de herramientas, la validación de permisos, la ejecución local,
-la voz, la memoria a largo plazo y el streaming de tokens pertenecen a fases
-posteriores. No deben asumirse disponibles a partir de este documento.
+Tool integration, permission validation, local execution, voice, long-term
+memory, and token streaming belong to later phases. They must not be assumed
+available based on this document.

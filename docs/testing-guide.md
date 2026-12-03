@@ -1,9 +1,9 @@
-# Guía de pruebas de A.E.T.H.E.L.
+# A.E.T.H.E.L. Testing Guide
 
-Esta guía valida la aplicación desde la terminal sin exponer la API key.
-Ejecuta los comandos desde la raíz del repositorio.
+This guide validates the application from the terminal without exposing the
+API key. Run the commands from the repository root.
 
-## 1. Preparar el entorno
+## 1. Prepare the environment
 
 Linux/macOS:
 
@@ -25,11 +25,11 @@ python -m pip install --upgrade pip
 python -m pip install -r requirements-dev.txt
 ```
 
-## 2. Configurar la clave
+## 2. Configure the key
 
-1. Copia `.env.example` como `.env`.
-2. Edita `.env` y configura el proveedor que quieras usar.
-3. No uses comillas adicionales y no compartas el archivo.
+1. Copy `.env.example` as `.env`.
+2. Edit `.env` and configure the provider you want to use.
+3. Do not use additional quotes and do not share the file.
 
 Linux/macOS:
 
@@ -43,7 +43,7 @@ Windows PowerShell:
 Copy-Item .env.example .env
 ```
 
-Configuración mínima:
+Minimal configuration:
 
 ```dotenv
 ENVIRONMENT=development
@@ -54,24 +54,24 @@ OLLAMA_THINK=false
 OLLAMA_NUM_CTX=8192
 OLLAMA_NUM_PREDICT=512
 OLLAMA_KEEP_ALIVE=30m
-AI_API_KEY=tu_clave_sin_comillas
+AI_API_KEY=your_key_without_quotes
 AI_MODEL=gemini-3.8-flash
 AI_FALLBACK_MODELS=gemini-3.5-flash-lite,gemini-3.1-flash-lite
 LLM_BUDGET_USD=0.50
 ```
 
-La clave solo es necesaria si `gemini` aparece en `LLM_PROVIDER_ORDER`.
-Para una prueba completamente local, usa `LLM_PROVIDER_ORDER=ollama,offline`
-y comprueba con `ollama list` que el modelo indicado ya está instalado. No es
-necesario descargar otro modelo para ejecutar los tests.
+The key is only necessary if `gemini` appears in `LLM_PROVIDER_ORDER`.
+For a fully local test, use `LLM_PROVIDER_ORDER=ollama,offline` and check with
+`ollama list` that the indicated model is already installed. It is not
+necessary to download another model to run the tests.
 
-Si el shell exporta `OLLAMA_MODEL`, ese valor tiene prioridad sobre `.env`.
-Para probar el modelo del archivo, ejecuta `env -u OLLAMA_MODEL python -m
-src.main` o `OLLAMA_MODEL=gemma3:4b python -m src.main`.
+If the shell exports `OLLAMA_MODEL`, that value takes priority over `.env`.
+To test the model from the file, run `env -u OLLAMA_MODEL python -m
+src.main` or `OLLAMA_MODEL=gemma3:4b python -m src.main`.
 
-## 3. Ejecutar pruebas automáticas
+## 3. Run automated tests
 
-Estas pruebas no llaman a Google y no consumen cuota:
+These tests do not call Google and do not consume quota:
 
 ```bash
 .venv/bin/python -m pytest -q
@@ -80,84 +80,82 @@ Estas pruebas no llaman a Google y no consumen cuota:
 .venv/bin/python -m pytest -q tests/test_main.py
 ```
 
-En Windows PowerShell, sustituye `.venv/bin/python` por
+On Windows PowerShell, replace `.venv/bin/python` with
 `.venv\Scripts\python.exe`.
 
-Resultado esperado actual:
+Current expected result:
 
 ```text
 125 passed
 ```
 
-## 4. Probar la aplicación sin consumir API
+## 4. Test the application without consuming API
 
-Ejecuta:
+Run:
 
 ```bash
 .venv/bin/python -m src.main
 ```
 
-Escribe:
+Type:
 
 ```text
 ping
 ```
 
-Resultado esperado:
+Expected result:
 
 ```text
 pong (núcleo operativo)
 ```
 
-`ping` no consulta ningún proveedor ni registra consumo. Después escribe
-`salir` para cerrar la CLI.
+`ping` does not query any provider or record usage. Then type `salir` to close
+the CLI.
 
-## 5. Probar una consulta real
+## 5. Test a real query
 
-Vuelve a iniciar la aplicación y escribe una petición breve, por ejemplo:
+Start the application again and type a brief request, for example:
 
 ```text
 Explícame en dos líneas qué es una cláusula de guarda en Python
 ```
 
-Comprueba que:
+Check that:
 
-- recibes una respuesta del modelo;
-- aparece un `request_id`;
-- los logs muestran el modelo, tokens y coste estimado;
-- si el modelo principal falla de forma recuperable, se intenta un fallback.
+- you receive a response from the model;
+- a `request_id` appears;
+- the logs show the model, tokens, and estimated cost;
+- if the primary model fails in a recoverable way, a fallback is attempted.
 
-Con `ollama,gemini,offline`, la primera respuesta normalmente será local y no
-consumirá cuota de Gemini. `/modelo` muestra el proveedor, el modelo y la
-latencia; `/estado` añade tokens y coste acumulado.
+With `ollama,gemini,offline`, the first response will normally be local and
+will not consume Gemini quota. `/modelo` shows the provider, the model, and
+the latency; `/estado` adds tokens and accumulated cost.
 
-El modelo por defecto es `gemma3:4b`. En el hardware de referencia usa unos
-2.9 GB de VRAM y responde en ~0.6-2.2 s en caliente para preguntas simples; un
-diagnóstico de 5 pasos tarda ~6-10 s. La primera carga tarda ~9-14 s.
-`OLLAMA_NUM_CTX` y `OLLAMA_NUM_PREDICT` acotan contexto y salida;
-`OLLAMA_NUM_PREDICT=512` mantiene la latencia controlada. Si usas un modelo
-Qwen3, mantén `OLLAMA_THINK=false`. Los modelos Qwen3 de 4B probados en esta
-versión de Ollama pueden seguir mostrando razonamiento interno; verifica la
-salida antes de adoptarlos.
+The default model is `gemma3:4b`. On the reference hardware it uses about
+2.9 GB of VRAM and responds in ~0.6-2.2 s when warm for simple questions; a
+5-step diagnosis takes ~6-10 s. The first load takes ~9-14 s.
+`OLLAMA_NUM_CTX` and `OLLAMA_NUM_PREDICT` bound context and output;
+`OLLAMA_NUM_PREDICT=512` keeps latency under control. If you use a Qwen3
+model, keep `OLLAMA_THINK=false`. The 4B Qwen3 models tested with this version
+of Ollama may still show internal reasoning; verify the output before adopting
+them.
 
-Para comprobar la personalidad configurable, cambia temporalmente el modo en
-`.env` y reinicia:
+To check the configurable personality, temporarily change the mode in `.env`
+and restart:
 
 ```dotenv
 PERSONALITY_MODE=codigo
 ```
 
-El perfil se carga desde `prompts/persona.yaml`. Un YAML inválido o incompleto
-produce un error explícito de arranque; no se usa un perfil silencioso de
-respaldo.
+The profile is loaded from `prompts/persona.yaml`. An invalid or incomplete
+YAML produces an explicit startup error; no silent fallback profile is used.
 
-El presupuesto se configura con `LLM_BUDGET_USD` (por defecto `$0.50`). Es un
-límite local acumulado para la ejecución y no una garantía de facturación
-gratuita del proveedor.
+The budget is configured with `LLM_BUDGET_USD` (default `$0.50`). It is a
+local accumulated limit for the run, not a guarantee of free provider billing.
 
-## 6. Revisar logs
+## 6. Review logs
 
-Los registros se escriben en:
+Records are written to:
 
 ```text
 logs/aethel.log
@@ -175,28 +173,28 @@ Windows PowerShell:
 Get-Content logs\aethel.log -Wait
 ```
 
-Nunca pegues en un reporte el contenido de `.env` ni una API key.
+Never paste the contents of `.env` or an API key into a report.
 
-## Memoria persistente y cifrado opcional
+## Persistent memory and optional encryption
 
-Para cifrar mensajes y resúmenes en SQLite, genera una clave una sola vez:
+To encrypt messages and summaries in SQLite, generate a key once:
 
 ```bash
 .venv/bin/python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
 ```
 
-Guárdala como `CONTEXT_ENCRYPTION_KEY` en `.env`, sin publicarla ni perderla.
-Al abrir una base existente por primera vez con una clave, la aplicación migra
-sus textos en claro a formato cifrado. Si se usa otra clave, o se quita la
-clave después de cifrar, el arranque se detiene para evitar corromper o
-interpretar incorrectamente el historial.
-También puedes ajustar:
+Store it as `CONTEXT_ENCRYPTION_KEY` in `.env`, without publishing it or losing
+it. When opening an existing database for the first time with a key, the
+application migrates its plaintext texts to encrypted format. If another key is
+used, or the key is removed after encrypting, startup stops to avoid corrupting
+or misinterpreting the history.
+You can also adjust:
 
 ```dotenv
 CONTEXT_RETENTION_DAYS=30
 ```
 
-Durante la sesión:
+During the session:
 
 ```text
 /modelo
@@ -205,45 +203,45 @@ Durante la sesión:
 /limpiar
 ```
 
-`/limpiar` elimina la memoria de la sesión activa de SQLite.
+`/limpiar` deletes the active session's memory from SQLite.
 
-## 7. Diagnóstico de errores
+## 7. Troubleshooting
 
-### Falta la clave
+### Missing key
 
-Verifica que `.env` exista en la raíz, que `AI_API_KEY` no esté vacío y que
-no hayas escrito el nombre como `API_KEY`.
+Verify that `.env` exists at the root, that `AI_API_KEY` is not empty, and
+that you have not written the name as `API_KEY`.
 
-### Error 401 o 403
+### Error 401 or 403
 
-La credencial no es válida o no tiene permisos. Revócala si fue expuesta,
-crea una nueva y actualiza `.env`.
+The credential is not valid or does not have permissions. Revoke it if it was
+exposed, create a new one, and update `.env`.
 
-### Error 404, 503 o 504
+### Error 404, 503, or 504
 
-El modelo puede no estar habilitado o estar saturado. Mantén configurados los
-modelos fallback y vuelve a intentar más tarde.
+The model may not be enabled or may be saturated. Keep the fallback models
+configured and try again later.
 
-### El presupuesto está agotado
+### Budget exhausted
 
-La aplicación bloquea nuevos mensajes cuando el gasto acumulado alcanza el
-límite local. Reiniciar la aplicación reinicia el acumulador actual. Para
-cambiar el límite, ajusta `LLM_BUDGET_USD` en `.env`.
+The application blocks new messages when accumulated spending reaches the
+local limit. Restarting the application resets the current accumulator. To
+change the limit, adjust `LLM_BUDGET_USD` in `.env`.
 
-## 8. Cierre seguro
+## 8. Safe shutdown
 
-Escribe `salir`, `exit` o `quit`. También puedes usar Ctrl+C o Ctrl+D. La
-aplicación libera el candado de instancia y restaura los manejadores de
-señales antes de terminar.
+Type `salir`, `exit`, or `quit`. You can also use Ctrl+C or Ctrl+D. The
+application releases the instance lock and restores the signal handlers before
+terminating.
 
-## 9. Evaluación inicial 04.5
+## 9. Initial evaluation 04.5
 
-El protocolo completo está en [`evaluation-04.md`](./evaluation-04.md). Para
-medir latencia y coste usa `/estado` después de cada respuesta. Los casos
-deterministas viven en `tests/test_evaluation_04.py`; las pruebas con modelos
-reales se registran en la tabla de resultados del documento de evaluación.
+The full protocol is in [`evaluation-04.md`](./evaluation-04.md). To measure
+latency and cost, use `/estado` after each response. Deterministic cases live
+in `tests/test_evaluation_04.py`; tests with real models are recorded in the
+results table of the evaluation document.
 
-Antes de cerrar la fase, ejecuta:
+Before closing the phase, run:
 
 ```bash
 .venv/bin/python -m pytest -q
@@ -251,4 +249,4 @@ Antes de cerrar la fase, ejecuta:
 .venv/bin/python -m mypy src tests
 ```
 
-Y comprueba que el número de tests coincide con el documentado.
+And check that the number of tests matches the documented number.

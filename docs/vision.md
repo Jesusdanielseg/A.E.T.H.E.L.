@@ -2,40 +2,40 @@
 
 *Automated Execution & Technical Handling Environment Logic*
 
-## 1. Misión Principal
+## 1. Primary Mission
 
-Construir progresivamente una asistente personal de inteligencia artificial modular, segura y extensible (inspirada en la arquitectura conceptual de Jarvis). Actuará como un centro operativo personal para optimizar la gestión del tiempo, el acceso a la información autorizada y el apoyo técnico en el desarrollo de software, priorizando siempre el aprendizaje técnico y el control absoluto del usuario.
+Progressively build a modular, secure, and extensible personal artificial intelligence assistant (inspired by the conceptual architecture of Jarvis). It will act as a personal operations center to optimize time management, access to authorized information, and technical support in software development, always prioritizing technical learning and absolute user control.
 
-## 2. Problemas Cotidianos que Resolverá
+## 2. Everyday Problems It Will Solve
 
-* **Gestión de información y memoria:** Centralizar notas, recuerdos, decisiones técnicas y aprendizajes de forma persistente, consultable y bajo control estricto del usuario.
-* **Organización y productividad:** Apoyar en la planificación de tareas, recordatorios y rutinas diarias.
-* **Asistencia en desarrollo de software:** Proveer un agente programador en entornos aislados capaz de analizar repositorios, proponer cambios limpios y ejecutar pruebas sin comprometer la seguridad del equipo principal.
+* **Information and memory management:** Centralize notes, memories, technical decisions, and learnings persistently, in a queryable form and under strict user control.
+* **Organization and productivity:** Support task planning, reminders, and daily routines.
+* **Software development assistance:** Provide a programming agent in isolated environments capable of analyzing repositories, proposing clean changes, and running tests without compromising the security of the main team.
 
-## 3. Experiencia Deseada
+## 3. Desired Experience
 
-* **Conversacional y Multimodal:** Interacción fluida por texto y voz, con una identidad vocal femenina (estilo anime japonés) y estética coherente.
-* **Persistente y Veraz:** Capacidad de recordar contextos relevantes entre sesiones sin inventar información (cero tolerancia a recuerdos inventados) ni fingir emociones humanas reales.
-* **Adaptativa y Modular:** Un sistema diseñado por capas independientes, permitiendo escalar o intercambiar componentes (como modelos de IA locales o remotos) sin romper el núcleo.
+* **Conversational and Multimodal:** Fluid interaction through text and voice, with a female vocal identity (Japanese anime style) and a coherent aesthetic.
+* **Persistent and Truthful:** Ability to remember relevant contexts between sessions without inventing information (zero tolerance for invented memories) or pretending to have real human emotions.
+* **Adaptive and Modular:** A system designed in independent layers, allowing components to be scaled or swapped (such as local or remote AI models) without breaking the core.
 
-## 4. Clasificación de Funcionalidades (Alcance)
+## 4. Feature Classification (Scope)
 
-### Esenciales (MVP - Imprescindibles)
+### Essential (MVP - Must-Have)
 
-* Núcleo conversacional con proveedor de IA intercambiable.
-* Memoria persistente y diario personal (SQLite).
-* Sistema básico de herramientas autorizadas (comandos seguros y lectura de archivos permitidos).
+* Conversational core with a swappable AI provider.
+* Persistent memory and personal journal (SQLite).
+* Basic system of authorized tools (safe commands and reading of permitted files).
 
-### Deseables (Fases intermedias)
+### Desirable (Intermediate Phases)
 
-* Interacción por voz (STT y TTS).
-* Interfaz web adaptable (escritorio y móvil).
-* Integración con calendarios y tareas personales.
-* Agente programador en entorno aislado (sandbox).
-* Automatizaciones programadas y autonomía limitada mediante permisos.
+* Voice interaction (STT and TTS).
+* Adaptive web interface (desktop and mobile).
+* Integration with calendars and personal tasks.
+* Programming agent in an isolated environment (sandbox).
+* Scheduled automations and limited autonomy through permissions.
 
-### Experimentales / Futuras (Largo plazo)
+### Experimental / Future (Long Term)
 
-* Despliegue permanente 24/7 en hardware dedicado (mini PC o similar).
-* Ejecución de modelos de IA 100% locales (arquitectura híbrida).
-* Realidad aumentada (AR) e interfaz espacial o holográfica.
+* Permanent 24/7 deployment on dedicated hardware (mini PC or similar).
+* Execution of 100% local AI models (hybrid architecture).
+* Augmented reality (AR) and spatial or holographic interface.
